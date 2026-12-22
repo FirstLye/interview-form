@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHAN Employment Application</title>
+<meta name="claude:search" content="An online job application form for SHAN. Candidates fill in personal details, education, work history, languages and a short self-assessment, upload a photo and optional portfolio, then send their answers by WhatsApp. Orange and white design with bilingual English and Chinese labels.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* Layout: brand band header like the paper form, then one centred column of form sections, sticky progress bar */
+:root{
+  --bg:#fbf7f1; --surface:#ffffff; --fg:#26221d; --muted:#6f665b; --line:#e6dccd;
+  --brand:#ffb352; --brand-soft:#ffe6c4; --brand-ink:#3a2408; --focus:#d9821a;
+  --err:#c2410c; --ok:#2f7d4f;
+  --display:"Montserrat","Noto Sans SC",system-ui,sans-serif;
+  --body:"Nunito Sans","Noto Sans SC",system-ui,sans-serif;
+  --zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1a1714; --surface:#24201b; --fg:#f2ebe1; --muted:#b3a796; --line:#3b342b;
+  --brand:#ffb352; --brand-soft:#3d2c16; --brand-ink:#2a1a05; --focus:#ffc77d; --err:#fb8a5c; --ok:#6fcf97; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1a1714; --surface:#24201b; --fg:#f2ebe1; --muted:#b3a796; --line:#3b342b;
+  --brand:#ffb352; --brand-soft:#3d2c16; --brand-ink:#2a1a05; --focus:#ffc77d; --err:#fb8a5c; --ok:#6fcf97; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.zh{font-family:var(--zh);font-weight:500;color:var(--muted);font-size:.92em}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header band echoing the paper form */
+.band{background:linear-gradient(118deg,transparent 0 58%,rgba(255,255,255,.22) 58%),var(--brand);position:relative}
+.band .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:22px}
+.logo{display:inline-flex;border-radius:6px}
+.logo img{height:56px;width:auto;display:block;filter:drop-shadow(0 1px 1.5px rgba(90,50,0,.35))}
+.band h1{font-family:var(--display);font-weight:800;font-size:clamp(22px,4.4vw,34px);color:var(--brand-ink);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.band h1 small{display:block;font-family:var(--zh);font-weight:700;font-size:.5em;letter-spacing:.08em}
+
+.intro{display:grid;gap:12px;padding-block:28px 8px}
+.intro p{margin:0;max-width:65ch}
+.intro a{color:var(--fg);font-weight:700;text-decoration-color:var(--brand);text-decoration-thickness:3px;text-underline-offset:3px}
+.rules{border-left:4px solid var(--brand);padding:10px 14px;background:var(--surface);border-radius:0 var(--r) var(--r) 0;font-size:14px}
+.rules strong{font-family:var(--display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+.rules ol{margin:0;padding-left:18px;display:grid;gap:4px}
+
+/* progress */
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.progress .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.bar{flex:1;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.progress span{font-family:var(--display);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+
+form{display:grid;gap:22px;padding-block:22px 40px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.card>h2{margin:0;background:var(--brand);color:var(--brand-ink);font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:11px 18px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.card>h2 .zh{color:var(--brand-ink);font-size:13px;letter-spacing:.04em;opacity:.85}
+.body{padding:18px;display:grid;gap:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.field{display:grid;gap:5px;min-width:0}
+.field.wide{grid-column:1/-1}
+label,.lbl{font-weight:700;font-size:13.5px;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline}
+.req{color:var(--err);font-weight:800}
+.hint{font-size:12.5px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:88px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,.drop:focus-within{outline:3px solid color-mix(in srgb,var(--focus) 45%,transparent);outline-offset:1px;border-color:var(--focus)}
+.invalid{border-color:var(--err)!important;background:color-mix(in srgb,var(--err) 7%,var(--bg))}
+.err-msg{color:var(--err);font-size:12.5px;font-weight:700}
+.ta-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.na{font:700 11.5px var(--display);letter-spacing:.06em;background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:20px;padding:3px 10px;cursor:pointer}
+.na:hover{border-color:var(--brand);color:var(--fg)}
+
+/* photo + post */
+.top{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start}
+@media (max-width:560px){.top{grid-template-columns:1fr}}
+.photo{width:150px;aspect-ratio:3/4;max-width:100%;border:2px dashed var(--line);border-radius:var(--r);display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;cursor:pointer;background:var(--bg);color:var(--muted);font-size:12.5px;padding:10px}
+.photo.has{border-style:solid;border-color:var(--brand);padding:0}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo.invalid{border-color:var(--err)}
+.photo b{display:block;color:var(--fg);font-family:var(--display);font-size:13px;margin-bottom:4px}
+
+/* repeating rows */
+.rows{display:grid;gap:12px}
+.row{border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:12px;position:relative;background:color-mix(in srgb,var(--brand-soft) 25%,var(--surface))}
+.row .grid{gap:10px}
+.rm{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:4px 6px}
+.rm:hover{color:var(--err)}
+.add{justify-self:start;font:700 13px var(--display);background:transparent;border:1.5px dashed var(--brand);color:var(--fg);border-radius:8px;padding:8px 14px;cursor:pointer}
+.add:hover{background:var(--brand-soft)}
+.sub{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:4px 0 -4px}
+
+/* language table */
+.lang{display:grid;gap:8px}
+.lang .lh,.lang .lr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 28px;gap:8px;align-items:center}
+.lang .lh{font-weight:700;font-size:12.5px;color:var(--muted)}
+
+/* uploads */
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:20px;text-align:center;position:relative;background:var(--bg)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop b{font-family:var(--display)}
+.files{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+.files li{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;background:var(--surface)}
+.files li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+.money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);max-width:320px}
+.money b{padding:0 4px 0 12px;font-family:var(--display);color:var(--muted)}
+.money input{border:0;background:transparent}
+.money:focus-within{outline:3px solid color-mix(in srgb,var(--focus) 45%,transparent);border-color:var(--focus)}
+
+.decl{font-size:14px;display:grid;gap:10px;max-width:72ch}
+.decl p{margin:0}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.check input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--focus)}
+
+.submit{display:grid;gap:10px;justify-items:start}
+.btn{font:800 15px var(--display);letter-spacing:.02em;background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:14px 26px;cursor:pointer}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--fg)}
+.summary-err{color:var(--err);font-weight:700;font-size:14px}
+
+/* done screen */
+.done{padding-block:28px 50px;display:grid;gap:18px}
+.done h2{font-family:var(--display);font-weight:800;font-size:26px;margin:0}
+.done ol{margin:0;padding-left:20px;display:grid;gap:8px;max-width:65ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.note{font-size:13.5px;color:var(--muted);max-width:65ch}
+.framed-note{border:1.5px solid var(--brand);background:var(--brand-soft);border-radius:var(--r);padding:12px 14px;font-size:13.5px;max-width:65ch}
+footer{border-top:1px solid var(--line);padding-block:18px;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+footer a{color:var(--fg)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;font:700 13px var(--display);color:var(--fg);text-decoration:none;border:1.5px solid var(--line);background:var(--surface);border-radius:30px;padding:6px 14px 6px 8px}
+.pill:hover{border-color:var(--brand)}
+.pill svg{width:22px;height:22px;flex:none}
+.wa{background:#1f9d55;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.wa:hover{filter:brightness(1.08)}
+.btn svg{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.preview-wrap{border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;background:#f4f1ec;padding:12px}
+.preview-wrap .pdoc{margin:0 auto;box-shadow:0 2px 10px #0002}
+.wa-num{font-family:var(--display);font-weight:700;user-select:all}
+.status{font-size:14px;font-weight:700;color:var(--ok)}
+.status.bad{color:var(--err)}
+.staff{padding-block:0 32px}
+.staff details{border:1.5px dashed var(--line);border-radius:var(--r);background:var(--surface)}
+.staff summary{cursor:pointer;padding:14px 16px;font:700 14px var(--display)}
+.staff-body{padding:0 16px 16px;display:grid;gap:12px}.staff-body p{margin:0;max-width:65ch;font-size:14px}
+.staff textarea{min-height:160px;font-size:13px}
+.nophoto{width:120px;height:160px;border:2px dashed #bbb;display:grid;place-items:center;color:#999;font-size:10px;text-align:center;flex:none}
+.month-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head><body>
+<header class="band">
+  <div class="wrap">
+    <a class="logo" href="https://www.shan.com.my/" target="_blank" rel="noopener" aria-label="SHAN website"><img alt="SHAN – Be kind. Be right. Be a better you" src="data:image/png;base64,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"></a>
+    <h1>Application For Employment<small>求职申请表</small></h1>
+  </div>
+</header>
+
+<div id="formView">
+<div class="wrap intro">
+  <p>Thank you for your interest in joining SHAN. Please fill in this form completely before your interview. It takes about 15 minutes. Get to know us first:</p>
+  <div class="links">
+    <a class="pill" href="https://www.shan.com.my/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5S9.4 5.3 12 2.5z"/></svg>www.shan.com.my</a>
+    <a class="pill" href="https://www.instagram.com/s.h.a.n_my?utm_source=ig_web_button_share_sheet&amp;srtk=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.5-2h4l1.5 2h2A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>Instagram @s.h.a.n_my</a>
+  </div>
+  <div class="rules">
+    <strong>Please read these instructions carefully</strong>
+    <ol>
+      <li>Do not leave any item blank. If it is not applicable to you, indicate “N.A.” <span class="zh">请勿留空，如不适用请填写 N.A.</span></li>
+      <li>False particulars or wilful suppression of material facts will render you liable to disqualification, or, if appointed, to dismissal and/or appropriate legal proceedings.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="progress"><div class="wrap"><div class="bar"><i id="barFill"></i></div><span id="barText">0% complete</span></div></div>
+
+<form class="wrap" id="appForm" novalidate>
+
+  <!-- POST + PHOTO -->
+  <section class="card">
+    <h2>Position &amp; Photo <span class="zh">申请职位及照片</span></h2>
+    <div class="body top">
+      <div class="grid two" style="align-content:start">
+        <div class="field wide"><label for="post">Post applied for <span class="zh">申请职位</span><span class="req">*</span></label><input id="post" name="post" required placeholder="e.g. Video Editor"></div>
+        <div class="field wide"><label for="source">Where did you hear about this job? <span class="zh">从哪里得知此职位</span></label><input id="source" name="source" placeholder="e.g. JobStreet, Facebook, friend referral"></div>
+      </div>
+      <div class="field">
+        <span class="lbl">Recent photo <span class="zh">近照</span><span class="req">*</span></span>
+        <div class="photo" id="photoBox"><div id="photoTxt"><b>Upload photo</b>Tap to choose a clear, recent photo of yourself<br><span class="hint">JPG / PNG, max 5 MB</span></div><input type="file" id="photo" accept="image/*" aria-label="Upload your photo"></div>
+        <span class="err-msg" id="photoErr" hidden>A photo is required.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONAL -->
+  <section class="card">
+    <h2>Personal Information <span class="zh">个人资料</span></h2>
+    <div class="body">
+      <div class="grid">
+        <div class="field"><label for="nameEng">Full name (English) <span class="zh">英文姓名</span><span class="req">*</span></label><input id="nameEng" name="nameEng" required autocomplete="name"></div>
+        <div class="field"><label for="nameChi">Chinese name <span class="zh">中文姓名</span><span class="req">*</span></label><input id="nameChi" name="nameChi" required placeholder="N.A. if none"></div>
+        <div class="field"><label for="nameChr">Christian name <span class="zh">洋名</span><span class="req">*</span></label><input id="nameChr" name="nameChr" required placeholder="N.A. if none"></div>
+      </div>
+      <div class="grid two">
+        <div class="field wide"><label for="address">Residential address <span class="zh">住址</span><span class="req">*</span></label><textarea id="address" name="address" required style="min-height:70px" autocomplete="street-address"></textarea></div>
+        <div class="field"><label for="phone">Contact number (HP) <span class="zh">联络号码</span><span class="req">*</span></label><input id="phone" name="phone" type="tel" required placeholder="012-345 6789" autocomplete="tel"></div>
+        <div class="field"><label for="email">Email <span class="zh">电邮</span><span class="req">*</span></label><input id="email" name="email" type="email" required autocomplete="email"></div>
+      </div>
+      <div class="grid">
+        <div class="field"><label for="ic">I/C No. <span class="zh">身份证号码</span><span class="req">*</span></label><input id="ic" name="ic" required placeholder="000000-00-0000" inputmode="numeric"><span class="hint">Date of birth fills in from your IC</span></div>
+        <div class="field"><label for="dob">Date of birth <span class="zh">出生日期</span><span class="req">*</span></label><input id="dob" name="dob" type="date" required></div>
+        <div class="field"><label for="age">Age <span class="zh">年龄</span></label><input id="age" name="age" readonly tabindex="-1" placeholder="Auto"></div>
+        <div class="field"><label for="nationality">Nationality <span class="zh">国籍</span><span class="req">*</span></label><input id="nationality" name="nationality" required value="Malaysian"></div>
+        <div class="field"><label for="race">Race <span class="zh">种族</span><span class="req">*</span></label><input id="race" name="race" required></div>
+        <div class="field"><label for="religion">Religion <span class="zh">信仰</span><span class="req">*</span></label><input id="religion" name="religion" required></div>
+        <div class="field"><label for="marital">Marital status <span class="zh">婚姻状况</span><span class="req">*</span></label>
+          <select id="marital" name="marital" required><option value="">Select…</option><option>Single 单身</option><option>Married 已婚</option><option>Divorced 离婚</option><option>Widowed 丧偶</option></select></div>
+        <div class="field"><label for="kids">No. of kids <span class="zh">孩子数量</span><span class="req">*</span></label><input id="kids" name="kids" type="number" min="0" required value="0"></div>
+        <div class="field"><label for="licence">Driving licence <span class="zh">驾驶执照</span><span class="req">*</span></label>
+          <select id="licence" name="licence" required><option value="">Select…</option><option>Yes – Car (D/DA)</option><option>Yes – Motorcycle (B2)</option><option>Yes – Car &amp; Motorcycle</option><option>No</option></select></div>
+        <div class="field"><label for="transport">Own transport <span class="zh">自身交通工具</span><span class="req">*</span></label>
+          <select id="transport" name="transport" required><option value="">Select…</option><option>Yes – Car</option><option>Yes – Motorcycle</option><option>No</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="card">
+    <h2>Spouse / Parents / Siblings <span class="zh">配偶/父母/兄弟姐妹资料</span></h2>
+    <div class="body">
+      <div class="rows" id="familyRows"></div>
+      <button type="button" class="add" data-add="family">+ Add family member</button>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section class="card">
+    <h2>Qualifications <span class="zh">学校/学院/大学/专业文凭</span></h2>
+    <div class="body">
+      <p class="sub">College / University / Professional <span class="zh">学院/大学/专业文凭</span></p>
+      <div class="rows" id="eduRows"></div>
+      <button type="button" class="add" data-add="edu">+ Add qualification</button>
+      <p class="sub">Secondary school <span class="zh">中学</span></p>
+      <div class="rows" id="schoolRows"></div>
+    </div>
+  </section>
+
+  <!-- AWARDS + ECA -->
+  <section class="card">
+    <h2>Scholarships, Awards &amp; Activities <span class="zh">奖学金/奖项/课外活动</span></h2>
+    <div class="body">
+      <div class="field"><div class="ta-row"><label for="scholarship">Scholarships held <span class="zh">奖学金</span><span class="req">*</span></label><button type="button" class="na" data-na="scholarship">N.A.</button></div><span class="hint">Type, duration, value and bond (if any)</span><textarea id="scholarship" name="scholarship" required></textarea></div>
+      <div class="field"><div class="ta-row"><label for="awards">Prizes or awards won <span class="zh">奖项或荣誉</span><span class="req">*</span></label><button type="button" class="na" data-na="awards">N.A.</button></div><span class="hint">Include the reason each was awarded</span><textarea id="awards" name="awards" required></textarea></div>
+      <div class="field"><div class="ta-row"><label for="eca">Extra-curricular activities <span class="zh">课外活动</span><span class="req">*</span></label><button type="button" class="na" data-na="eca">N.A.</button></div><span class="hint">Type of activity, period, and any position of responsibility</span><textarea id="eca" name="eca" required></textarea></div>
+    </div>
+  </section>
+
+  <!-- EMPLOYMENT -->
+  <section class="card">
+    <h2>Employment <span class="zh">工作经验</span></h2>
+    <div class="body">
+      <p class="sub">Current employer <span class="zh">目前职业于</span></p>
+      <label class="check" style="font-size:14px"><input type="checkbox" id="notWorking"> I am not currently employed <span class="zh">目前没有工作</span></label>
+      <div class="grid two" id="currentJob">
+        <div class="field wide"><label for="curCompany">Company name &amp; address <span class="zh">公司名称及地址</span><span class="req">*</span></label><input id="curCompany" name="curCompany" required></div>
+        <div class="field"><label for="curPosition">Current position <span class="zh">担任职位</span><span class="req">*</span></label><input id="curPosition" name="curPosition" required></div>
+        <div class="field"><label for="curFrom">Working here since <span class="zh">在职限期（从）</span><span class="req">*</span></label><input id="curFrom" name="curFrom" type="month" required></div>
+        <div class="field"><label for="curSalary">Present salary (RM) <span class="zh">目前薪金</span><span class="req">*</span></label><input id="curSalary" name="curSalary" required inputmode="decimal" placeholder="e.g. 3,200"></div>
+        <div class="field wide"><label for="resign">Reason for resignation <span class="zh">离职原因</span><span class="req">*</span></label><textarea id="resign" name="resign" required></textarea></div>
+      </div>
+      <p class="sub">Other job experience, incl. part-time &amp; internship <span class="zh">其他工作经验（包括兼职/实习）</span></p>
+      <div class="rows" id="jobRows"></div>
+      <button type="button" class="add" data-add="job">+ Add job</button>
+    </div>
+  </section>
+
+  <!-- LANGUAGE -->
+  <section class="card">
+    <h2>Language Proficiency <span class="zh">语言熟练度</span></h2>
+    <div class="body">
+      <div class="lang"><div class="lh"><span>Language 语言</span><span>Written 写</span><span>Spoken 说</span><span></span></div><div id="langRows" class="lang"></div></div>
+      <button type="button" class="add" data-add="lang">+ Add language</button>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section class="card">
+    <h2>Your Production / Portfolio <span class="zh">作品集</span></h2>
+    <div class="body">
+      <p style="margin:0;max-width:65ch">Have videos, designs, photos, writing or other work you have produced? Show us. Upload files, add links, or both. <span class="zh">如有作品，请上传或附上链接（可选）。</span></p>
+      <div class="drop"><b>Upload your work</b><br><span class="hint">Images, PDF, short videos or documents · up to 20 MB in total</span><input type="file" id="prodFiles" multiple accept="image/*,video/*,application/pdf,.doc,.docx,.ppt,.pptx,.zip" aria-label="Upload production files"></div>
+      <ul class="files" id="fileList"></ul>
+      <span class="err-msg" id="fileErr" hidden></span>
+      <div class="field"><label for="prodLinks">Links to your work <span class="zh">作品链接</span></label><span class="hint">YouTube, Google Drive, Behance, Instagram, TikTok… one per line. Best for large videos.</span><textarea id="prodLinks" name="prodLinks" placeholder="https://"></textarea></div>
+    </div>
+  </section>
+
+  <!-- ABOUT YOU -->
+  <section class="card">
+    <h2>Tell Us About Yourself <span class="zh">自我分析</span></h2>
+    <div class="body">
+      <div class="field"><label for="hobbies">Hobbies <span class="zh">嗜好</span><span class="req">*</span></label><textarea id="hobbies" name="hobbies" required style="min-height:64px"></textarea></div>
+      <div class="field"><label for="qualities">Your strengths and weaknesses <span class="zh">个人特质，优点及缺点</span><span class="req">*</span></label><span class="hint">Please give a candid account of your personal qualities</span><textarea id="qualities" name="qualities" required></textarea></div>
+      <div class="field"><label for="objectives">Career objectives <span class="zh">你对未来的职业生涯有什么期许？</span><span class="req">*</span></label><textarea id="objectives" name="objectives" required></textarea></div>
+      <div class="field"><label for="important">What matters most to you in a career? <span class="zh">什么在你的职业生涯中是不可或缺的？</span><span class="req">*</span></label><textarea id="important" name="important" required></textarea></div>
+      <div class="grid two">
+        <div class="field"><label for="salary">Expected monthly salary <span class="zh">期望月薪</span><span class="req">*</span></label><div class="money"><b>RM</b><input id="salary" name="salary" required inputmode="decimal" placeholder="3,500"></div></div>
+        <div class="field"><label for="available">Available to start <span class="zh">可上班日期</span><span class="req">*</span></label><input id="available" name="available" required placeholder="e.g. Immediately / 1 month notice"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DECLARATION -->
+  <section class="card">
+    <h2>Declaration <span class="zh">声明</span></h2>
+    <div class="body decl">
+      <p>I declare that the information given by me in this application for employment is true to the best of my knowledge and that I have not withheld any relevant particulars. I have disclosed all the information required to be given in this application. This declaration shall, if I am employed by the Company, be part of my contract of service. I accept that if any of the information given by me in this application for employment is in any way false, the Company shall have the right to dismiss me without notice and without assigning any reason.</p>
+      <p class="zh" style="font-weight:400">本人声明，在本次求职申请中所提供的一切资料，均属本人所知范围内真实无误，且未隐瞒任何相关重要信息。本人已完整披露本申请中所有应提供之资料。若本人获公司录用，本声明将构成劳动合同之一部分。本人亦同意，倘若本申请中所提供之任何信息被证实为虚假或不实，公司有权在无需事先通知及无需说明任何理由的情况下，立即解除本人与公司的雇佣关系。</p>
+      <label class="check"><input type="checkbox" id="agree" required> I agree to the declaration above. <span class="zh">本人同意以上声明</span></label>
+      <div class="grid two">
+        <div class="field"><label for="signName">Signature: type your full name <span class="zh">签名（输入全名）</span><span class="req">*</span></label><input id="signName" name="signName" required></div>
+        <div class="field"><label for="signDate">Date <span class="zh">日期</span></label><input id="signDate" name="signDate" type="date" readonly tabindex="-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="submit">
+    <button class="btn" type="submit">Submit application</button>
+    <span class="summary-err" id="sumErr" hidden></span>
+    <span class="hint">Your answers are saved on this device as you type, so you can come back later. Photos and files need to be added again if you reload.</span>
+  </div>
+</form>
+<section class="wrap staff" id="hrBox" hidden>
+  <details id="hrDetails">
+    <summary>For SHAN staff: turn a candidate's WhatsApp message into a PDF</summary>
+    <div class="staff-body">
+      <p>In WhatsApp, copy the candidate's whole application message and paste it below. The form fills in with their answers. Add their photo from WhatsApp if you have it, then tap <b>Make PDF</b>. Nothing you do here changes the answers saved on this computer.</p>
+      <textarea id="hrPaste" aria-label="Candidate's WhatsApp message" placeholder="Hi SHAN, I am …"></textarea>
+      <div class="actions"><button class="btn" type="button" id="hrFill">Fill the form</button></div>
+      <span class="status" id="hrMsg" hidden></span>
+    </div>
+  </details>
+</section>
+</div>
+
+<div id="doneView" hidden>
+  <div class="wrap done">
+    <h2>Almost done, <span id="doneName"></span>!</h2>
+    <p style="margin:0;max-width:65ch">Your application is ready. Send it to SHAN on WhatsApp at <span class="wa-num">+60 12-680 7968</span>. <span class="zh">请通过 WhatsApp 发送申请表。</span></p>
+    <ol>
+      <li id="stepOne">Tap <b>Send on WhatsApp</b>. WhatsApp opens with all your answers already typed in the message. Tap send. <span class="zh">点击按钮，WhatsApp 会自动填好您的资料，按发送即可。</span></li>
+      <li>In the same chat, send your <b>photo</b><span id="deskFiles"> and your <b>work files</b></span> as well. <span class="zh">请在同一个聊天里附上照片和作品。</span></li>
+    </ol>
+    <div class="actions">
+      <a class="btn" id="pdfLink" hidden target="_blank" rel="noopener" href="#">Get my PDF</a>
+      <a class="btn wa" id="waBtn" href="https://wa.me/60126807968" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>Send on WhatsApp</a>
+      <button class="btn ghost" type="button" id="copyBtn">Copy my answers</button>
+      <button class="btn ghost" type="button" id="dlBtn" hidden>Download PDF</button>
+      <button class="btn ghost" type="button" id="backBtn">Back to edit</button>
+    </div>
+    <span class="status" id="sendStatus" hidden></span>
+    <p class="note">WhatsApp did not open, or the message is empty? Tap <b>Copy my answers</b>, open WhatsApp yourself, message <span class="wa-num">+60 12-680 7968</span> and paste.</p>
+    <textarea id="copyArea" readonly hidden aria-label="Your answers as text" style="min-height:200px;font-size:13px"></textarea>
+    <p class="sub" style="margin-top:8px">Your application <span class="zh">申请表预览</span></p>
+    <div class="preview-wrap" id="pdfPreview"></div>
+  </div>
+</div>
+
+<footer><div class="wrap"><span>SHAN · Be kind. Be right. Be a better you</span><a href="https://www.shan.com.my/" target="_blank" rel="noopener">www.shan.com.my</a><a href="https://www.instagram.com/s.h.a.n_my?utm_source=ig_web_button_share_sheet&amp;srtk=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener">Instagram @s.h.a.n_my</a></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+/* ===== Settings: edit if needed ===== */
+const WA_NUMBER = "60126807968";   // WhatsApp number, country code first, digits only
+const MAX_TOTAL_MB = 20;
+/* ==================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const form=$('#appForm');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- repeating row templates ---- */
+const LEVELS=['Fluent 流利','Good 好','Satisfactory 满意','Poor 劣'];
+let uid=0;
+const T={
+  family:()=>`<div class="grid">
+    <div class="field"><label>Name <span class="zh">姓名</span></label><input data-k="name" required></div>
+    <div class="field"><label>Relationship <span class="zh">关系</span></label><select data-k="rel" required><option value="">Select…</option><option>Father 父亲</option><option>Mother 母亲</option><option>Spouse 配偶</option><option>Brother 兄弟</option><option>Sister 姐妹</option><option>Other 其他</option></select></div>
+    <div class="field"><label>Occupation <span class="zh">职业</span></label><input data-k="occ" required></div>
+    <div class="field"><label>Age <span class="zh">年龄</span></label><input data-k="age" type="number" min="0" required></div></div>`,
+  edu:()=>`<div class="grid">
+    <div class="field"><label>School / College / University <span class="zh">学院/大学</span></label><input data-k="inst" required></div>
+    <div class="field"><label>Qualification <span class="zh">程度</span></label><input data-k="qual" required placeholder="Diploma, Degree…"></div>
+    <div class="field"><label>Faculty / Major <span class="zh">主修</span></label><input data-k="major" required></div>
+    <div class="field"><label>Grade / CGPA <span class="zh">学分</span></label><input data-k="grade" required></div>
+    <div class="field"><label>Year of graduation <span class="zh">毕业年份</span></label><input data-k="year" required inputmode="numeric" placeholder="2024"></div></div>`,
+  school:()=>`<div class="grid">
+    <div class="field"><label>Secondary school <span class="zh">中学</span></label><input data-k="inst" required></div>
+    <div class="field"><label>Qualification <span class="zh">程度</span></label><select data-k="qual" required><option value="">Select…</option><option>SPM</option><option>STPM</option><option>Matriculation</option><option>UEC 统考</option><option>Other</option></select></div>
+    <div class="field"><label>Stream / Major <span class="zh">主修</span></label><input data-k="major" required placeholder="Science, Arts…"></div>
+    <div class="field"><label>Grade <span class="zh">学分</span></label><input data-k="grade" required placeholder="e.g. 6A 3B"></div>
+    <div class="field"><label>Year <span class="zh">毕业年份</span></label><input data-k="year" required inputmode="numeric"></div></div>`,
+  job:()=>`<div class="grid">
+    <div class="field" style="grid-column:1/-1"><label>Company name &amp; address <span class="zh">公司名称及地址</span></label><input data-k="company" required></div>
+    <div class="field"><label>Type <span class="zh">类型</span></label><select data-k="type" required><option value="">Select…</option><option>Full-time 全职</option><option>Part-time 兼职</option><option>Internship 实习</option><option>Freelance 自由职业</option></select></div>
+    <div class="field"><label>Position <span class="zh">职位</span></label><input data-k="pos" required></div>
+    <div class="field"><label>From <span class="zh">从</span></label><input data-k="from" type="month" required></div>
+    <div class="field"><label>To <span class="zh">至</span></label><input data-k="to" type="month" required></div>
+    <div class="field"><label>Salary / allowance (RM) <span class="zh">薪金/津贴</span></label><input data-k="sal" required inputmode="decimal"></div></div>`,
+  lang:(v='')=>{const o=LEVELS.map(l=>`<option>${l}</option>`).join('');
+    return `<input data-k="lang" required value="${esc(v)}" aria-label="Language"><select data-k="w" required aria-label="Written"><option value="">—</option>${o}</select><select data-k="s" required aria-label="Spoken"><option value="">—</option>${o}</select>`}
+};
+const CONT={family:'#familyRows',edu:'#eduRows',school:'#schoolRows',job:'#jobRows',lang:'#langRows'};
+function addRow(type,val,removable=true){
+  const d=document.createElement('div');
+  d.className=type==='lang'?'lr':'row'; d.dataset.type=type;
+  d.innerHTML=T[type](val)+(removable?`<button type="button" class="rm" aria-label="Remove">×</button>`:(type==='lang'?'<span></span>':''));
+  d.querySelectorAll('[data-k]').forEach(el=>el.id=`${type}_${el.dataset.k}_${++uid}`);
+  if(type==='lang'&&removable){d.querySelector('.rm').style.position='static'}
+  $(CONT[type]).appendChild(d); return d;
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]'); if(a){addRow(a.dataset.add).querySelector('input,select').focus();updateProgress();}
+  const r=e.target.closest('.rm'); if(r){r.parentElement.remove();updateProgress();saveDraft();}
+  const n=e.target.closest('[data-na]'); if(n){const t=$('#'+n.dataset.na);t.value='N.A.';t.classList.remove('invalid');updateProgress();saveDraft();}
+});
+function rowsData(type){return $$(CONT[type]+'>[data-type]').map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(el=>o[el.dataset.k]=el.value.trim());return o})}
+
+/* ---- IC -> DOB -> age ---- */
+$('#ic').addEventListener('input',e=>{
+  let d=e.target.value.replace(/\D/g,'').slice(0,12);
+  e.target.value=d.length>8?`${d.slice(0,6)}-${d.slice(6,8)}-${d.slice(8)}`:d.length>6?`${d.slice(0,6)}-${d.slice(6)}`:d;
+  if(d.length>=6){const yy=+d.slice(0,2),mm=d.slice(2,4),dd=d.slice(4,6);
+    const cur=new Date().getFullYear()%100; const yyyy=(yy>cur?1900:2000)+yy;
+    if(+mm>=1&&+mm<=12&&+dd>=1&&+dd<=31){$('#dob').value=`${yyyy}-${mm}-${dd}`;calcAge();}}
+});
+function calcAge(){const v=$('#dob').value;if(!v){$('#age').value='';return}
+  const b=new Date(v),n=new Date();let a=n.getFullYear()-b.getFullYear();
+  if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;
+  $('#age').value=a>=0&&a<120?a:'';}
+$('#dob').addEventListener('change',calcAge);
+$('#signDate').value=new Date().toISOString().slice(0,10);
+
+/* ---- not working toggle ---- */
+$('#notWorking').addEventListener('change',e=>{
+  $$('#currentJob input,#currentJob textarea').forEach(el=>{el.disabled=e.target.checked;if(e.target.checked)el.classList.remove('invalid')});
+  $('#currentJob').style.opacity=e.target.checked?.45:1; updateProgress();
+});
+
+/* ---- photo ---- */
+let photo=null,hrMode=false;
+const KEY='shan-application-draft';let t;
+const readURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+$('#photo').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  if(!f.type.startsWith('image/')){$('#photoErr').textContent='Please choose an image file (JPG or PNG).';$('#photoErr').hidden=false;return}
+  if(f.size>5*1024*1024){$('#photoErr').textContent='That photo is over 5 MB. Please choose a smaller one.';$('#photoErr').hidden=false;return}
+  photo={name:f.name,url:await shrink(await readURL(f))};
+  showPhoto();if(!hrMode)try{localStorage.setItem(KEY+'-photo',JSON.stringify(photo))}catch(e){}
+});
+function showPhoto(){$('#photoBox').classList.add('has');$('#photoBox').classList.remove('invalid');
+  $('#photoTxt').innerHTML=`<img src="${photo.url}" alt="Your photo">`;$('#photoErr').hidden=true;updateProgress();}
+function shrink(src){return new Promise(res=>{const i=new Image();i.onload=()=>{const m=900,s=Math.min(1,m/Math.max(i.width,i.height));
+  const c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  try{res(c.toDataURL('image/jpeg',.85))}catch(e){res(src)}};i.onerror=()=>res(src);i.src=src})}
+
+/* ---- production files ---- */
+let prod=[];
+const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+$('#prodFiles').addEventListener('change',e=>{
+  const err=$('#fileErr');err.hidden=true;
+  for(const f of e.target.files){
+    const total=prod.reduce((s,p)=>s+p.file.size,0)+f.size;
+    if(total>MAX_TOTAL_MB*1048576){err.textContent=`“${f.name}” would take you over ${MAX_TOTAL_MB} MB. For large videos, add a YouTube or Google Drive link below instead.`;err.hidden=false;continue}
+    prod.push({file:f});
+  }
+  e.target.value='';renderFiles();
+});
+function renderFiles(){$('#fileList').innerHTML=prod.map((p,i)=>`<li><span>${esc(p.file.name)}</span><em>${fmt(p.file.size)}</em><button type="button" class="na" data-rmfile="${i}">Remove</button></li>`).join('')}
+$('#fileList').addEventListener('click',e=>{const b=e.target.closest('[data-rmfile]');if(b){prod.splice(+b.dataset.rmfile,1);renderFiles()}});
+
+/* ---- progress ---- */
+function requiredEls(){return $$('#appForm [required]').filter(el=>!el.disabled)}
+function updateProgress(){
+  const els=requiredEls();const done=els.filter(el=>el.type==='checkbox'?el.checked:el.value.trim()).length+(photo?1:0);
+  const pct=Math.round(done/(els.length+1)*100);$('#barFill').style.width=pct+'%';$('#barText').textContent=pct+'% complete';
+}
+form.addEventListener('input',e=>{if(e.target.value?.trim())e.target.classList.remove('invalid');updateProgress();saveDraftSoon()});
+form.addEventListener('change',()=>{updateProgress();saveDraft()});
+
+/* ---- draft (text only) ---- */
+
+function saveDraftSoon(){clearTimeout(t);t=setTimeout(saveDraft,500)}
+function collect(){
+  const f={};$$('#appForm [name]').forEach(el=>f[el.name]=el.value.trim());
+  f.notWorking=$('#notWorking').checked;f.agree=$('#agree').checked;f.age=$('#age').value;f.signDate=$('#signDate').value;
+  ['family','edu','school','job','lang'].forEach(k=>f[k]=rowsData(k));return f;
+}
+function saveDraft(){if(hrMode)return;try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}}
+function loadDraft(){let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(incoming)d=incoming.d;
+  const fill=(type,list,def)=>{const L=list&&list.length?list:def;L.forEach((o,i)=>{const r=addRow(type,typeof o==='string'?o:'',!(type==='school'&&i===0));if(typeof o==='object')r.querySelectorAll('[data-k]').forEach(el=>{if(o[el.dataset.k]!=null)el.value=o[el.dataset.k]})})};
+  fill('family',d?.family,[{rel:'Father 父亲'},{rel:'Mother 母亲'}]);
+  fill('edu',d?.edu,[{}]); fill('school',d?.school,[{qual:'SPM'}]); fill('job',d?.job,[]);
+  fill('lang',d?.lang,['English','Bahasa Melayu','Chinese 华语']);
+  if(d){$$('#appForm [name]').forEach(el=>{if(d[el.name]!=null&&!el.readOnly)el.value=d[el.name]});
+    if(d.agree)$('#agree').checked=true;
+    if(d.notWorking){$('#notWorking').checked=true;$('#notWorking').dispatchEvent(new Event('change'))}calcAge();}
+  try{const p=incoming?incoming.p:JSON.parse(localStorage.getItem(KEY+'-photo')||'null');if(p&&/^data:image\//.test(p.url)){photo=p;showPhoto()}}catch(e){}
+  updateProgress();
+  let sub=!!incoming;try{sub=sub||localStorage.getItem(KEY+'-done')==='1'}catch(e){}
+  if(incoming){saveDraft();try{localStorage.setItem(KEY+'-photo',JSON.stringify(photo));localStorage.setItem(KEY+'-done','1')}catch(e){}}
+  if(sub&&photo)showDone();
+}
+
+/* ---- submit ---- */
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(hrMode){$('#sumErr').hidden=true;showDone();return}
+  let bad=requiredEls().filter(el=>el.type==='checkbox'?!el.checked:!el.value.trim());
+  bad.forEach(el=>el.classList.add('invalid'));
+  const email=$('#email');if(email.value&&!email.checkValidity()){email.classList.add('invalid');bad.push(email)}
+  if(!photo){$('#photoBox').classList.add('invalid');$('#photoErr').textContent='A photo is required.';$('#photoErr').hidden=false;bad.unshift($('#photo'))}
+  if(bad.length){
+    $('#sumErr').textContent=`${bad.length} item${bad.length>1?'s':''} still need${bad.length>1?'':'s'} an answer. They are marked in red. Type N.A. where something does not apply.`;
+    $('#sumErr').hidden=false;
+    const target=bad[0].id==='photo'?$('#photoBox'):bad[0];target.scrollIntoView({behavior:'smooth',block:'center'});
+    if(bad[0].id!=='photo')setTimeout(()=>bad[0].focus({preventScroll:true}),400);return;
+  }
+  $('#sumErr').hidden=true;saveDraft();try{localStorage.setItem(KEY+'-done','1')}catch(e){}
+  showDone();
+});
+function showDone(){
+  $('#doneName').textContent=$('#nameEng').value.split(' ')[0];
+  $('#formView').hidden=true;$('#doneView').hidden=false;window.scrollTo(0,0);
+  prepareSend();
+}
+$('#backBtn').addEventListener('click',()=>{if(!hrMode)try{localStorage.removeItem(KEY+'-done')}catch(e){}$('#doneView').hidden=true;$('#formView').hidden=false});
+
+/* ---- PDF summary + WhatsApp ---- */
+let pdfBlob=null, pdfName='';
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ym=v=>{if(!v||!/^\d{4}-\d{2}$/.test(v))return v||'';const [y,m]=v.split('-');return MONTHS[+m-1]+' '+y};
+function status(msg,bad){const s=$('#sendStatus');s.textContent=msg;s.classList.toggle('bad',!!bad);s.hidden=false}
+
+/* the whole application as WhatsApp text */
+function appText(d){
+  const n=x=>(x&&String(x).trim())||'N.A.';
+  const L=[];const h=t=>L.push('',`*${t}*`);const f=(k,x)=>L.push(`${k}: ${n(x)}`);
+  L.push(`Hi SHAN, I am ${n(d.nameEng)}. Here is my job application. 您好，这是我的求职申请表。`);
+  h('POSITION 申请职位');f('Post applied for',d.post);f('Heard about this job via',d.source);f('Expected salary','RM '+n(d.salary));f('Available to start',d.available);
+  h('PERSONAL INFORMATION 个人资料');
+  f('Full name (English)',d.nameEng);f('Chinese name',d.nameChi);f('Christian name',d.nameChr);f('Address',d.address);f('Contact HP',d.phone);f('Email',d.email);
+  f('I/C No',d.ic);f('Date of birth',d.dob);f('Age',d.age);f('Nationality',d.nationality);f('Race',d.race);f('Religion',d.religion);
+  f('Marital status',d.marital);f('No. of kids',d.kids);f('Driving licence',d.licence);f('Own transport',d.transport);
+  h('FAMILY 配偶/父母/兄弟姐妹');(d.family.length?d.family:[{}]).forEach((r,i)=>L.push(d.family.length?`${i+1}. ${n(r.name)} | ${n(r.rel)} | ${n(r.occ)} | Age ${n(r.age)}`:'N.A.'));
+  h('COLLEGE / UNIVERSITY 学院/大学');(d.edu.length?d.edu:[{}]).forEach((r,i)=>L.push(d.edu.length?`${i+1}. ${n(r.inst)} | ${n(r.qual)} | ${n(r.major)} | Grade ${n(r.grade)} | ${n(r.year)}`:'N.A.'));
+  h('SECONDARY SCHOOL 中学');(d.school.length?d.school:[{}]).forEach((r,i)=>L.push(d.school.length?`${i+1}. ${n(r.inst)} | ${n(r.qual)} | ${n(r.major)} | Grade ${n(r.grade)} | ${n(r.year)}`:'N.A.'));
+  h('SCHOLARSHIPS, AWARDS & ACTIVITIES 奖学金/奖项/课外活动');f('Scholarships',d.scholarship);f('Prizes & awards',d.awards);f('Extra-curricular',d.eca);
+  h('CURRENT EMPLOYER 目前职业');
+  if(d.notWorking)L.push('Not currently employed 目前没有工作');
+  else{f('Company',d.curCompany);f('Position',d.curPosition);f('Since',ym(d.curFrom));f('Present salary','RM '+n(d.curSalary));f('Reason for resignation',d.resign)}
+  h('OTHER JOBS / PART-TIME / INTERNSHIP 其他工作经验');(d.job.length?d.job:[{}]).forEach((r,i)=>L.push(d.job.length?`${i+1}. ${n(r.company)} | ${n(r.type)} | ${n(r.pos)} | ${n(ym(r.from))} – ${n(ym(r.to))} | RM ${n(r.sal)}`:'N.A.'));
+  h('LANGUAGES 语言');d.lang.forEach(r=>L.push(`${n(r.lang)}: written ${n(r.w)}, spoken ${n(r.s)}`));
+  h('PORTFOLIO 作品集');f('Links',(d.prodLinks||'').trim()?'\n'+d.prodLinks.trim():'');if(prod.length)f('Files I am sending in this chat',prod.map(p=>p.file.name).join(', '));
+  h('ABOUT ME 自我分析');f('Hobbies',d.hobbies);f('Strengths & weaknesses',d.qualities);f('Career objectives',d.objectives);f('Most important in a career',d.important);
+  h('DECLARATION 声明');L.push(`I agree to the declaration in the SHAN application form. 本人同意申请表上的声明。`);f('Signature',d.signName);f('Date',d.signDate);
+  L.push('','My photo is attached in this chat. 照片已附上。');
+  return L.join('\n');
+}
+
+let appTxt='';
+async function prepareSend(){
+  $('#sendStatus').hidden=true;$('#copyArea').hidden=true;
+  const d=collect();
+  appTxt=appText(d);
+  if(!standalone)setPdfLink(d);
+  $('#waBtn').href=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(appTxt)}`;
+  $('#copyArea').value=appTxt;
+  $('#deskFiles').hidden=!prod.length;
+  if(standalone){$('#stepOne').innerHTML=canShareFiles()?'Tap <b>Send on WhatsApp</b>, choose <b>WhatsApp</b>, pick the chat with SHAN and send. Your PDF and work files go together. <span class="zh">点击按钮，选择 WhatsApp 发送 PDF。</span>':'Tap <b>Send on WhatsApp</b>. WhatsApp opens with your answers typed in, and your PDF downloads. Attach the PDF in the chat and send. <span class="zh">WhatsApp 会打开，PDF 会自动下载，请附上 PDF 发送。</span>'}
+  const imgs=[];for(const p of prod)if(p.file.type.startsWith('image/')){try{imgs.push({name:p.file.name,url:await shrink(await readURL(p.file))})}catch(e){}}
+  $('#pdfPreview').innerHTML=buildSummary(d,photo,imgs,prod.map(p=>p.file));
+  const name=(d.nameEng||'Applicant').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'');
+  pdfName=`SHAN_Application_${name}_${d.signDate}.pdf`;
+}
+/* Opened as a normal website (not inside claude.ai): the PDF can be downloaded and shared directly */
+const standalone=(()=>{try{return window.self===window.top}catch(e){return false}})();
+const isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+function canShareFiles(){try{return standalone&&isPhone&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]})}catch(e){return false}}
+function blobDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+async function makePdf(){
+  if(pdfBlob)return pdfBlob;
+  if(!window.html2pdf)throw {message:'The PDF tool did not load. Check the internet connection and reload.'};
+  pdfBlob=await html2pdf().set({margin:[8,8,10,8],image:{type:'jpeg',quality:.92},html2canvas:{scale:1.6,backgroundColor:'#ffffff'},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.blk','.decl','.ptop','.pimg']}
+  }).from($('#pdfPreview .pdoc')).outputPdf('blob');
+  return pdfBlob;
+}
+$('#waBtn').addEventListener('click',async e=>{
+  if(!standalone){status('WhatsApp is opening with your answers. Tap send there, then send your photo too.');return}
+  if(canShareFiles()){
+    e.preventDefault();status('Preparing your PDF…');
+    try{
+      const pdf=new File([await makePdf()],pdfName,{type:'application/pdf'});
+      const all=[pdf,...prod.map(p=>p.file)];let files=all;try{if(!navigator.canShare({files:all}))files=[pdf]}catch(x){files=[pdf]}
+      await navigator.share({files,title:'SHAN application'});
+      status(files.length<all.length?'PDF shared. Please also send your work files in the same WhatsApp chat.':'Shared. Check that it reached SHAN on WhatsApp.');
+    }catch(x){if(x&&x.name==='AbortError'){status('Sharing was cancelled. Tap Send on WhatsApp again.',true);return}
+      status('Could not share the PDF. WhatsApp will open with your answers typed in instead.',true);location.href=$('#waBtn').href}
+    return;
+  }
+  // computer: WhatsApp opens with the answers typed in, and the PDF downloads to attach
+  makePdf().then(b=>{blobDownload(b,pdfName);status('Your PDF has downloaded. Attach it in the WhatsApp chat that opened, together with your photo, and send.')})
+    .catch(x=>status('WhatsApp opened with your answers. The PDF could not be made, so please send your photo in the chat.',true));
+});
+$('#copyBtn').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(appTxt);status('Copied. Paste it in WhatsApp to +60 12-680 7968.')}
+  catch(e){const t=$('#copyArea');t.hidden=false;t.focus();t.select();status('Select all the text below, copy it, and paste it in WhatsApp.')}
+});
+
+/* PDF download: only for people the platform lets save files (e.g. SHAN staff) */
+let dl=null;
+if(standalone){dl={save:async({filename,data})=>{blobDownload(data,filename);return{status:'saved'}}};$('#dlBtn').hidden=false}
+else (async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}if(dl){$('#dlBtn').hidden=false;$('#hrBox').hidden=false}})();
+$('#dlBtn').addEventListener('click',async()=>{
+  const btn=$('#dlBtn');btn.disabled=true;btn.textContent='Preparing PDF…';
+  try{
+    if(!$('#pdfPreview .pdoc'))await prepareSend();
+    await dl.save({filename:pdfName,data:await makePdf()});status('PDF saved.');
+  }catch(e){if(e?.code!=='declined')status(e?.message||'The PDF could not be saved.',true)}
+  btn.disabled=false;btn.textContent='Download PDF';
+});
+$('#appForm').addEventListener('input',()=>{pdfBlob=null});
+
+function buildSummary(d,photo,imgs,allFiles){
+  const v=x=>esc(x||'N.A.');
+  const cell=(l,x,span=1,raw)=>`<td colspan="${span}"><small>${l}</small>${raw?x:v(x)}</td>`;
+  const tbl=(cols,rows)=>rows.length?`<table class="t"><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${typeof c[1]==='function'?esc(c[1](r)):v(r[c[1]])}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="na">N.A.</p>';
+  const block=(l,x)=>`<div class="blk"><small>${l}</small><p>${v(x).replace(/\n/g,'<br>')}</p></div>`;
+  const links=(d.prodLinks||'').split(/\s+/).filter(x=>/^https?:\/\//i.test(x));
+  const others=allFiles.filter(f=>!f.type.startsWith('image/'));
+  const port=(links.length?`<div class="blk"><small>Links 作品链接</small>${links.map(l=>esc(l)).join('<br>')}</div>`:'')+
+    (imgs.length?`<div class="pgrid">${imgs.map(i=>`<div class="pimg"><img src="${i.url}" alt=""><span>${esc(i.name)}</span></div>`).join('')}</div>`:'')+
+    (others.length?`<div class="blk"><small>Other files sent with this PDF on WhatsApp</small>${others.map(f=>esc(f.name)+' ('+fmt(f.size)+')').join('<br>')}</div>`:'')||'<p class="na">N.A.</p>';
+  const period=r=>`${ym(r.from)} – ${ym(r.to)}`;
+  return `<style>
+.pdoc{width:760px;background:#fff;color:#222;font:12.5px/1.45 Montserrat,"Noto Sans SC","Microsoft YaHei",Arial,sans-serif;padding:0 0 18px}
+.pdoc .phead{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(118deg,#ffb352 0 58%,#ffc87f 58%);padding:14px 22px;margin-bottom:16px}
+.pdoc .phead img{height:50px}.pdoc .phead h1{margin:0;font-size:22px;font-weight:800;color:#2a1a05}
+.pdoc .inner{padding:0 22px}
+.pdoc .ptop{display:flex;gap:16px;align-items:flex-start}.pdoc .ptop>div{flex:1}.pdoc .ptop img{width:120px;height:160px;object-fit:cover;border:2px solid #ffb352;flex:none}
+.pdoc h2{background:#ffb352;color:#2a1a05;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;padding:6px 9px;margin:14px 0 0;font-weight:800}
+.pdoc table{width:100%;border-collapse:collapse;table-layout:fixed}.pdoc td,.pdoc th{border:1px solid #444;padding:5px 7px;vertical-align:top;overflow-wrap:anywhere;text-align:left}
+.pdoc th{background:#fed7a0;font-size:10.5px}.pdoc small{display:block;color:#777;font-size:9.5px;margin-bottom:1px}
+.pdoc .t,.pdoc h2+table{border-top:0}
+.pdoc .blk,.pdoc .na,.pdoc .decl{border:1px solid #444;border-top:0;padding:5px 8px;margin:0}.pdoc .blk p{margin:0;overflow-wrap:anywhere}.pdoc .na{color:#777}
+.pdoc .pgrid{display:flex;flex-wrap:wrap;gap:8px;border:1px solid #444;border-top:0;padding:8px}
+.pdoc .pimg{width:226px}.pdoc .pimg img{width:226px;height:170px;object-fit:cover;display:block;border:1px solid #ddd}.pdoc .pimg span{font-size:9.5px;color:#666;overflow-wrap:anywhere}
+.pdoc .decl{font-size:10.5px}.pdoc .foot{margin-top:10px;font-size:10px;color:#888}
+</style><div class="pdoc">
+<div class="phead"><img src="${$('.logo img').src}" alt="SHAN"><h1>Application For Employment</h1></div>
+<div class="inner">
+<div class="ptop"><div><table><tr>${cell('POST APPLIED FOR 申请职位',d.post,3)}</tr><tr>${cell('Submitted 提交日期',d.signDate)}${cell('Expected salary 期望月薪','RM '+esc(d.salary),1,true)}${cell('Available to start 可上班',d.available)}</tr><tr>${cell('Heard about this job via',d.source,3)}</tr></table></div>
+${photo?`<img src="${photo.url}" alt="Applicant photo">`:'<div class="nophoto">Photo sent<br>on WhatsApp</div>'}</div>
+<h2>Personal Information 个人资料</h2>
+<table><tr>${cell('Full name (Eng) 英文',d.nameEng)}${cell('Chinese 中文',d.nameChi)}${cell('Christian 洋名',d.nameChr)}</tr>
+<tr>${cell('Residential address 住址',esc(d.address).replace(/\n/g,'<br>'),2,true)}${cell('Contact HP 联络号码',esc(d.phone)+'<br>'+esc(d.email),1,true)}</tr>
+<tr>${cell('I/C No 身份证号码',d.ic)}${cell('D.O.B 出生日期',d.dob)}${cell('Age 年龄',d.age)}</tr>
+<tr>${cell('Nationality 国籍',d.nationality)}${cell('Race 种族',d.race)}${cell('Religion 信仰',d.religion)}</tr>
+<tr>${cell('Marital status 婚姻状况',d.marital)}${cell('No. of kids 孩子数量',d.kids)}${cell('Driving licence / Own transport',esc(d.licence)+' / '+esc(d.transport),1,true)}</tr></table>
+<h2>Spouse / Parents / Siblings 配偶/父母/兄弟姐妹</h2>${tbl([['Name 姓名','name'],['Relationship 关系','rel'],['Occupation 职业','occ'],['Age 年龄','age']],d.family)}
+<h2>College / University / Professional 学院/大学/专业文凭</h2>${tbl([['Institution','inst'],['Qualification 程度','qual'],['Grade/CGPA 学分','grade'],['Year 毕业年份','year'],['Faculty/Major 主修','major']],d.edu)}
+<h2>Secondary School 中学</h2>${tbl([['School','inst'],['Qualification','qual'],['Grade 学分','grade'],['Year 毕业年份','year'],['Stream 主修','major']],d.school)}
+<h2>Scholarship / Prizes / Awards 奖学金/奖项</h2>${block('Scholarships 奖学金',d.scholarship)}${block('Prizes & awards 奖项',d.awards)}
+<h2>Extra-curricular Activities 课外活动</h2>${block('Activities, period, positions',d.eca)}
+<h2>Current Employer 目前职业于</h2>${d.notWorking?'<p class="na">Not currently employed 目前没有工作</p>':`<table><tr>${cell('Company & address 公司',d.curCompany,2)}${cell('Position 职位',d.curPosition)}${cell('Since 在职限期',ym(d.curFrom)+' – present')}${cell('Present salary 目前薪金','RM '+esc(d.curSalary),1,true)}</tr></table>${block('Reason for resignation 离职原因',d.resign)}`}
+<h2>Other Job Experience (incl. Part-time / Internship) 其他工作经验</h2>${tbl([['Company & address','company'],['Type 类型','type'],['Position 职位','pos'],['Period 期间',period],['Salary 薪金','sal']],d.job)}
+<h2>Language Proficiency 语言熟练度</h2>${tbl([['Language 语言','lang'],['Written 写','w'],['Spoken 说','s']],d.lang)}
+<h2>Tell Us About Yourself 自我分析</h2>${block('(i) Hobbies 嗜好',d.hobbies)}${block('(ii) Strengths & weaknesses 优点及缺点',d.qualities)}${block('(iii) Career objectives 职业期许',d.objectives)}${block('(iv) Important in a career 不可或缺的',d.important)}
+<h2>Production / Portfolio 作品集</h2>${port}
+<h2>Declaration 声明</h2><div class="decl">I declare that the information given by me in this application for employment is true to the best of my knowledge and that I have not withheld any relevant particulars. I have disclosed all the information required to be given in this application. This declaration shall, if I am employed by the Company, be part of my contract of service. I accept that if any of the information given by me in this application for employment is in any way false, the Company shall have the right to dismiss me without notice and without assigning any reason.<br><br>
+<b>Agreed ✓ &nbsp;·&nbsp; Signature: ${esc(d.signName)} &nbsp;·&nbsp; Date: ${esc(d.signDate)}</b></div>
+<div class="foot">SHAN · www.shan.com.my · Instagram @s.h.a.n_my</div>
+</div></div>`;
+}
+
+
+/* ---- staff: rebuild the form from a WhatsApp message ---- */
+const PHOTO_HTML=$('#photoTxt').innerHTML;
+const KEYS={'post applied for':'post','heard about this job via':'source','expected salary':'salary','available to start':'available',
+ 'full name (english)':'nameEng','chinese name':'nameChi','christian name':'nameChr','address':'address','contact hp':'phone','email':'email',
+ 'i/c no':'ic','date of birth':'dob','nationality':'nationality','race':'race','religion':'religion','marital status':'marital',
+ 'no. of kids':'kids','driving licence':'licence','own transport':'transport','scholarships':'scholarship','prizes & awards':'awards',
+ 'extra-curricular':'eca','company':'curCompany','position':'curPosition','since':'curFrom','present salary':'curSalary',
+ 'reason for resignation':'resign','links':'prodLinks','hobbies':'hobbies','strengths & weaknesses':'qualities',
+ 'career objectives':'objectives','most important in a career':'important','signature':'signName','date':'signDate'};
+const SKIP=['age','files i am sending in this chat'];
+const toMonth=v=>{const m=String(v).trim().match(/^([A-Za-z]{3})\w*\s+(\d{4})$/);if(!m)return /^\d{4}-\d{2}$/.test(v.trim())?v.trim():'';const i=MONTHS.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());return i<0?'':`${m[2]}-${String(i+1).padStart(2,'0')}`};
+const clean=v=>{v=(v||'').trim();return v};
+function setVal(el,v){
+  v=clean(v);
+  if(el.type==='month'){el.value=toMonth(v);return}
+  if(el.tagName==='SELECT'){if(![...el.options].some(o=>o.value===v||o.text===v)&&v){const o=document.createElement('option');o.text=v;el.add(o)}el.value=v;return}
+  el.value=v;
+}
+function parseApp(txt){
+  const out={f:{},family:[],edu:[],school:[],job:[],lang:[],notWorking:false};
+  let sec='',last=null;
+  const lines=txt.replace(/\r/g,'').split('\n').map(l=>l.replace(/^\[[^\]]{4,40}\]\s*[^:]{1,60}:\s*/,''));
+  for(let raw of lines){
+    const line=raw.trim();if(!line){continue}
+    const head=line.replace(/^\*|\*$/g,'').trim();
+    if(/^[A-Z][A-Z ,&/\-]+[A-Z](\s|$)/.test(head)&&head===head.toUpperCase().replace(/[a-z]/g,'')&&!head.includes(':')){
+      const H=head.toUpperCase();
+      sec=H.includes('FAMILY')?'family':H.includes('COLLEGE')?'edu':H.includes('SECONDARY')?'school':H.includes('OTHER JOBS')?'job':H.includes('LANGUAGE')?'lang':H.includes('CURRENT EMPLOYER')?'cur':'x';
+      last=null;continue;
+    }
+    if(/^Not currently employed/i.test(line)){out.notWorking=true;continue}
+    const row=line.match(/^\d+\.\s+(.*)$/);
+    if(row&&['family','edu','school','job'].includes(sec)){
+      const p=row[1].split(' | ').map(x=>x.trim());
+      if(sec==='family')out.family.push({name:p[0],rel:p[1],occ:p[2],age:(p[3]||'').replace(/^Age\s*/i,'')});
+      else if(sec==='job'){const [fr,to]=(p[3]||'').split(/\s+–\s+/);out.job.push({company:p[0],type:p[1],pos:p[2],from:fr||'',to:to||'',sal:(p[4]||'').replace(/^RM\s*/i,'')})}
+      else out[sec].push({inst:p[0],qual:p[1],major:p[2],grade:(p[3]||'').replace(/^Grade\s*/i,''),year:p[4]});
+      last=null;continue;
+    }
+    const kv=line.match(/^([^:]{1,40}):\s?(.*)$/);
+    if(kv){
+      const k=kv[1].trim().toLowerCase();
+      if(sec==='lang'){const m=line.match(/^(.*?):\s*written (.*), spoken (.*)$/);if(m){out.lang.push({lang:m[1],w:m[2],s:m[3]});continue}}
+      if(KEYS[k]){const id=KEYS[k];let v=kv[2];if(/salary/i.test(k))v=v.replace(/^RM\s*/i,'');out.f[id]=v;last=id;continue}
+      if(SKIP.includes(k)){last=null;continue}
+    }
+    if(last&&!/^(Hi SHAN|My photo is attached|I agree to the declaration)/.test(line))out.f[last]+=(out.f[last]?'\n':'')+line;
+  }
+  return out;
+}
+$('#hrFill').addEventListener('click',()=>{
+  const txt=$('#hrPaste').value;const msg=$('#hrMsg');
+  const d=parseApp(txt);
+  if(!d.f.nameEng&&!d.f.post){msg.textContent='That does not look like a SHAN application message. Copy the whole message from WhatsApp and paste it again.';msg.classList.add('bad');msg.hidden=false;return}
+  hrMode=true;
+  ['family','edu','school','job','lang'].forEach(k=>$(CONT[k]).innerHTML='');
+  $$('#appForm [name]').forEach(el=>{if(el.tagName==='SELECT')el.selectedIndex=0;else if(el.id!=='signDate')el.value=''});
+  for(const [id,v] of Object.entries(d.f)){const el=$('#'+id);if(el){const na=/^N\.?A\.?$/i.test(clean(v));if(el.type==='month'||el.type==='date'){if(!na)el.value=el.type==='month'?toMonth(v):clean(v)}else setVal(el,v)}}
+  const rows=(type,list)=>list.forEach((o,i)=>{const r=addRow(type,'',!(type==='school'&&i===0));r.querySelectorAll('[data-k]').forEach(el=>{if(o[el.dataset.k]!=null)setVal(el,o[el.dataset.k])})});
+  rows('family',d.family);rows('edu',d.edu);rows('school',d.school);rows('job',d.job);rows('lang',d.lang);
+  $('#notWorking').checked=d.notWorking;$('#notWorking').dispatchEvent(new Event('change'));
+  $('#agree').checked=true;calcAge();
+  photo=null;$('#photoBox').classList.remove('has','invalid');$('#photoTxt').innerHTML=PHOTO_HTML;
+  prod=[];renderFiles();pdfBlob=null;
+  $('.submit .btn').textContent='Make PDF';
+  msg.textContent=`Filled in for ${d.f.nameEng||'the candidate'}. Check the form, add their photo at the top if you have it, then tap Make PDF at the bottom.`;msg.classList.remove('bad');msg.hidden=false;
+  updateProgress();$('#photoBox').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+/* ---- hand-off: the claude.ai link cannot save files, so "Get my PDF" opens the same form on SHAN's own site with the answers ---- */
+const PDF_SITE='https://firstlye.github.io/interview-form/';
+const b64u={enc:b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}};
+async function pack(obj){let b=new TextEncoder().encode(JSON.stringify(obj));if(window.CompressionStream){b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u.enc(b)}return 'j'+b64u.enc(b)}
+async function unpack(t){let b=b64u.dec(t.slice(1));if(t[0]==='z')b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return JSON.parse(new TextDecoder().decode(b))}
+function smallPhoto(src){return new Promise(res=>{const i=new Image();i.onload=()=>{const m=420,k=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',.8))}catch(e){res(null)}};i.onerror=()=>res(null);i.src=src})}
+async function setPdfLink(d){
+  const a=$('#pdfLink');a.hidden=true;
+  try{
+    const p=photo?{name:photo.name,url:await smallPhoto(photo.url)}:null;
+    a.href=PDF_SITE+'#app='+await pack({d,p});a.hidden=false;
+    $('#waBtn').hidden=true;$('#copyBtn').hidden=true;
+    $('#stepOne').innerHTML='Tap <b>Get my PDF</b>. Your application opens in a new tab as a PDF, ready to download and send to SHAN on WhatsApp. <span class="zh">点击 Get my PDF，下载申请表 PDF 并通过 WhatsApp 发送。</span>';
+  }catch(e){a.hidden=true}
+}
+$('#pdfLink').addEventListener('click',()=>status('Your PDF is opening in a new tab.'));
+let incoming=null;
+(async()=>{
+  const m=location.hash.match(/^#app=([jz][A-Za-z0-9_-]+)$/);
+  if(m){try{incoming=await unpack(m[1])}catch(e){incoming=null}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  loadDraft();
+  if(incoming&&standalone)setTimeout(()=>$('#dlBtn').click(),600);
+})();
+</script>
+</body></html>
